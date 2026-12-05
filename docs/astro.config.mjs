@@ -11,6 +11,31 @@ const ogUrl = new URL("og.jpg", site).href;
 const ogImageAlt = "OpenAPI React Query Codegen";
 const repo = "https://github.com/7nohe/openapi-react-query-codegen";
 
+// Vercel Web Analytics, loaded without @vercel/analytics: a deferred,
+// same-origin script on production builds only. Vercel serves it under a
+// per-project path that it passes to the build; /_vercel is its fallback.
+// The script sends page views to data-endpoint, as @vercel/analytics does.
+const analyticsBase =
+  process.env.PUBLIC_VERCEL_OBSERVABILITY_BASEPATH ?? "/_vercel";
+const analyticsHead =
+  process.env.VERCEL_ENV === "production"
+    ? [
+        {
+          tag: "script",
+          content:
+            "window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};",
+        },
+        {
+          tag: "script",
+          attrs: {
+            src: `${analyticsBase}/insights/script.js`,
+            "data-endpoint": `${analyticsBase}/insights`,
+            defer: true,
+          },
+        },
+      ]
+    : [];
+
 // What a model reads first in /llms.txt, before it decides which of the
 // documentation sets below to fetch.
 const llmsDescription =
@@ -145,6 +170,7 @@ export default defineConfig({
         },
         { tag: "meta", attrs: { property: "og:image:width", content: "1415" } },
         { tag: "meta", attrs: { property: "og:image:height", content: "743" } },
+        ...analyticsHead,
       ],
       sidebar: [
         {
