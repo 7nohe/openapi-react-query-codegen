@@ -14,6 +14,7 @@ const repo = "https://github.com/7nohe/openapi-react-query-codegen";
 // Vercel Web Analytics, loaded without @vercel/analytics: a deferred,
 // same-origin script on production builds only. Vercel serves it under a
 // per-project path that it passes to the build; /_vercel is its fallback.
+// The script sends page views to data-endpoint, as @vercel/analytics does.
 const analyticsBase =
   process.env.PUBLIC_VERCEL_OBSERVABILITY_BASEPATH ?? "/_vercel";
 const analyticsHead =
@@ -26,7 +27,11 @@ const analyticsHead =
         },
         {
           tag: "script",
-          attrs: { src: `${analyticsBase}/insights/script.js`, defer: true },
+          attrs: {
+            src: `${analyticsBase}/insights/script.js`,
+            "data-endpoint": `${analyticsBase}/insights`,
+            defer: true,
+          },
         },
       ]
     : [];
