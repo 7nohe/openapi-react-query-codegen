@@ -29,7 +29,7 @@ const { values } = parseArgs({
     runs: { type: "string", default: "5" },
     orqc: {
       type: "string",
-      default: "@7nohe/openapi-react-query-codegen@beta",
+      default: "@7nohe/openapi-react-query-codegen",
     },
     before: { type: "string" },
   },

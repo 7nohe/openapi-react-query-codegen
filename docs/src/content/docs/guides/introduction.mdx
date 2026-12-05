@@ -22,13 +22,13 @@ How it differs from Orval, Kubb, Hey API and openapi-react-query is on the [Comp
 
 <Tabs>
   <TabItem label="npm">
-    <Code code={`npm install -D @7nohe/openapi-react-query-codegen@beta`} lang="bash"   />
+    <Code code={`npm install -D @7nohe/openapi-react-query-codegen`} lang="bash"   />
   </TabItem>
   <TabItem label="yarn">
-    <Code code={`yarn add -D @7nohe/openapi-react-query-codegen@beta`} lang="bash"   />
+    <Code code={`yarn add -D @7nohe/openapi-react-query-codegen`} lang="bash"   />
   </TabItem>
   <TabItem label="pnpm">
-    <Code code={`pnpm add -D @7nohe/openapi-react-query-codegen@beta`} lang="bash"   />
+    <Code code={`pnpm add -D @7nohe/openapi-react-query-codegen`} lang="bash"   />
   </TabItem>
 </Tabs>
 
@@ -49,7 +49,7 @@ Register the command to the `scripts` property in your package.json file. A scri
 The command is `orqc`; `openapi-rq` and `openapi-react-query-codegen` run the same command. To try it without installing, run `@7nohe/orqc`, which runs the same version of `@7nohe/openapi-react-query-codegen`:
 
 ```bash
-$ npx @7nohe/orqc@beta -i ./petstore.yaml
+$ npx @7nohe/orqc -i ./petstore.yaml
 ```
 
 Use `@7nohe/orqc` only for trying it out: in a project it would fetch its own copy instead of the version you installed. And do not run `npx orqc`, `npx openapi-rq` or `npx openapi-react-query-codegen` outside a project that has the package installed: npx then looks up the unscoped package of that name, and on npm `openapi-rq` and `openapi-react-query-codegen` are other people's packages.

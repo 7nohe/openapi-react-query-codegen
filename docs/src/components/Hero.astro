@@ -7,7 +7,7 @@ const { data } = Astro.locals.starlightRoute.entry;
 const { title = data.title, tagline, actions = [] } = data.hero || {};
 // Runs once without installing, so it matches the command in the panel. A
 // project installs the package and runs it from a script (see the steps).
-const command = "npx @7nohe/orqc@beta -i ./openapi.yaml";
+const command = "npx @7nohe/orqc -i ./openapi.yaml";
 // The id Starlight gives the title of a page; "Skip to content" and the
 // table of contents point at it.
 const PAGE_TITLE_ID = "_top";
