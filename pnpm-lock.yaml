@@ -9,7 +9,7 @@ overrides:
   '@babel/helpers': 7.26.10
   ajv: 8.18.0
   axios: 1.20.0
-  cross-spawn@7: 7.0.6
+  cross-spawn@7: 7.1.2
   devalue: 5.9.4
   follow-redirects: 1.16.2
   form-data: 4.0.6
@@ -35,8 +35,8 @@ importers:
         specifier: ^5.0.0
         version: 5.107.1(@types/react@19.3.0)(react@19.3.1)
       cross-spawn:
-        specifier: 7.0.6
-        version: 7.0.6
+        specifier: 7.1.2
+        version: 7.1.2
       yaml:
         specifier: 2.9.1
         version: 2.9.1
@@ -2447,8 +2447,8 @@ packages:
     resolution: {integrity: sha512-vePst2VLTSqPglW7Q98VwFpGiGpOHTyXIo81MO5VyLecA5zMbZw/P/V1vmwD1jksa2iJpn/YkDrJ3XhTfzUyhQ==}
     engines: {node: '>=18'}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crossws@0.3.5:
@@ -6553,7 +6553,7 @@ snapshots:
 
   copy-anything@4.1.5: {}
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -7738,7 +7738,7 @@ snapshots:
   npm-run-all2@9.0.4:
     dependencies:
       ansi-styles: 7.0.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       memorystream: 0.3.1
       picomatch: 4.0.7
       pidtree: 1.0.0
