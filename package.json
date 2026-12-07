@@ -59,7 +59,7 @@
   "license": "MIT",
   "author": "Daiki Urata (@7nohe)",
   "dependencies": {
-    "cross-spawn": "^7.0.3",
+    "cross-spawn": "^7.1.2",
     "yaml": "2.9.1"
   },
   "devDependencies": {
@@ -91,7 +91,7 @@
       "@babel/helpers": "7.26.10",
       "ajv": "8.18.0",
       "axios": "1.20.0",
-      "cross-spawn@7": "7.0.6",
+      "cross-spawn@7": "7.1.2",
       "devalue": "5.9.4",
       "follow-redirects": "1.16.2",
       "form-data": "4.0.6",
