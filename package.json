@@ -108,6 +108,13 @@
       "shell-quote": "1.11.0",
       "tsx": "4.23.12",
       "yaml@2": "2.9.1"
+    },
+    "packageExtensions": {
+      "@astrojs/astro2tsx@0.1.3": {
+        "dependencies": {
+          "@emnapi/runtime": "1.11.3"
+        }
+      }
     }
   }
 }
