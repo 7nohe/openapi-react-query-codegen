@@ -50,7 +50,7 @@ node benchmarks/run.mjs \
 | `--tools a,b` | Only these tool ids |
 | `--steps a,b` | Any of `install`, `generate`, `typecheck`, `analyze`, `report`. Results accumulate in `results.json`, so steps and specifications can be run separately |
 | `--runs <n>` | Measured runs per generation (default 5). A run that takes 30 seconds or more is measured three times |
-| `--orqc <spec>` | What to install for this library: a version, a tag or a tarball path (default `@7nohe/openapi-react-query-codegen`) |
+| `--orqc <spec>` | What to install for this library: a version, a tag or a tarball path (default `@7nohe/openapi-react-query-codegen@>=4.0.0-0 <5`, the newest v4 release allowed by `--before`, prereleases included) |
 | `--before <date>` | Do not install releases newer than this (default: seven days ago; `none` disables it) |
 
 Installs run with `--ignore-scripts`.

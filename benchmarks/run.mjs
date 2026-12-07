@@ -29,7 +29,10 @@ const { values } = parseArgs({
     runs: { type: "string", default: "5" },
     orqc: {
       type: "string",
-      default: "@7nohe/openapi-react-query-codegen",
+      // A range rather than the `latest` tag: with `--before`, a tag falls back
+      // to the newest stable release before the cutoff, which is v3 for the
+      // first week after 4.0.0. The range picks a v4 prerelease instead.
+      default: "@7nohe/openapi-react-query-codegen@>=4.0.0-0 <5",
     },
     before: { type: "string" },
   },
