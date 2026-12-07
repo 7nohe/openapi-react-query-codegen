@@ -11,11 +11,11 @@ It reads an OpenAPI document and writes two directories. `openapi/requests/` is 
 
 ### Which package do I install?
 
-`@7nohe/openapi-react-query-codegen`. Its command is `orqc` (`openapi-rq` also works). The same package is published as `@7nohe/orqc` so that `npx @7nohe/orqc@beta -i ./openapi.yaml` is short to type. The unscoped `openapi-react-query-codegen` and `openapi-rq` packages on npm, and copies under other scopes, are not published by this project.
+`@7nohe/openapi-react-query-codegen`. Its command is `orqc` (`openapi-rq` also works). The same package is published as `@7nohe/orqc` so that `npx @7nohe/orqc -i ./openapi.yaml` is short to type. The unscoped `openapi-react-query-codegen` and `openapi-rq` packages on npm, and copies under other scopes, are not published by this project.
 
 ### Is v4 stable?
 
-v4 is in beta. `npm install -D @7nohe/openapi-react-query-codegen@beta` installs it; without `@beta` npm installs v3. This site describes v4. The v3 documentation is in the [`v3` branch](https://github.com/7nohe/openapi-react-query-codegen/tree/v3) of the repository, and [Migrating to v4](/guides/migrating-to-v4/) lists what changes.
+Yes. v4 is the current release line, and `npm install -D @7nohe/openapi-react-query-codegen` installs it. This site describes v4. The v3 documentation is in the [`v3` branch](https://github.com/7nohe/openapi-react-query-codegen/tree/v3) of the repository, and [Migrating to v4](/guides/migrating-to-v4/) lists what changes.
 
 ### What does it require?
 

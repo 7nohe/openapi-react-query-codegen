@@ -42,7 +42,7 @@ const mono =
 const sans =
   "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
 
-const command = "npx @7nohe/orqc@beta -i openapi.yaml";
+const command = "npx @7nohe/orqc -i openapi.yaml";
 const commandSize = 16;
 const charWidth = 0.61 * commandSize;
 
@@ -127,7 +127,7 @@ function svg(colors) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">
   <title id="title">How OpenAPI React Query Codegen works</title>
-  <desc id="desc">The findPets operation of an OpenAPI document. Running npx @7nohe/orqc@beta -i openapi.yaml generates useFindPets, findPetsOptions, useFindPetsSuspense, prefetchUseFindPets and UseFindPetsKeyFn in openapi/queries, plus a typed client in openapi/requests. An app then calls useFindPets.</desc>
+  <desc id="desc">The findPets operation of an OpenAPI document. Running npx @7nohe/orqc -i openapi.yaml generates useFindPets, findPetsOptions, useFindPetsSuspense, prefetchUseFindPets and UseFindPetsKeyFn in openapi/queries, plus a typed client in openapi/requests. An app then calls useFindPets.</desc>
   <style>
 ${css}
   </style>

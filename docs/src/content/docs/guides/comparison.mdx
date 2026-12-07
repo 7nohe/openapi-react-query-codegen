@@ -69,7 +69,7 @@ How these were measured, the versions and the other specifications are on the [B
 | Infinite queries | Found by the `--pageParam` query parameter | `useInfinite` and `useInfiniteQueryParam` | `infinite` option | Found by pagination keywords | At the call site |
 | Check for stale output in CI | `--check` | `--outdated` | `--dry-run` shows planned changes | No | `--check` |
 | Errors as JSON | `--json` | No | `--reporter json` | No | No |
-| Release line | SemVer, v4 in beta | v8 | v5 | Before 1.0 | Maintenance mode |
+| Release line | SemVer, v4 | v8 | v5 | Before 1.0 | Maintenance mode |
 | Configuration | Command line flags | `orval.config.ts` | `kubb.config.ts` | `openapi-ts.config.ts` | Command line flags |
 | HTTP client | fetch or axios, generated into the output | fetch, axios or your own | fetch, axios or your own | Fetch, Axios, Ky, OFetch and others | fetch, through the `openapi-fetch` package |
 | Frameworks | React | React, Vue, Svelte, Solid, Angular | React, Vue | React, Vue, Svelte, Solid, Angular, Preact | React |
