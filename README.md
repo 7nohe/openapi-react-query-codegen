@@ -2,9 +2,9 @@
 
 > Generate [TanStack Query (React Query)](https://tanstack.com/query) code from your OpenAPI spec: `queryOptions` factories following the official TanStack Query v5 pattern, ready-to-use hooks, prefetch, ensure, suspense and infinite query helpers, and the typed fetch or axios client they call.
 
-[![npm](https://img.shields.io/npm/v/%407nohe%2Fopenapi-react-query-codegen?label=npm)](https://www.npmjs.com/package/@7nohe/openapi-react-query-codegen)
-[![npm downloads](https://img.shields.io/npm/dm/%407nohe%2Fopenapi-react-query-codegen)](https://www.npmjs.com/package/@7nohe/openapi-react-query-codegen)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![npm](https://badgen.net/npm/v/@7nohe/openapi-react-query-codegen)](https://www.npmjs.com/package/@7nohe/openapi-react-query-codegen)
+[![npm downloads](https://badgen.net/npm/dm/@7nohe/openapi-react-query-codegen)](https://www.npmjs.com/package/@7nohe/openapi-react-query-codegen)
+[![license: MIT](https://badgen.net/badge/license/MIT/blue)](./LICENSE)
 
 📖 **[Documentation](https://orqc.7nohe.dev)** · [Getting started](https://orqc.7nohe.dev/guides/introduction/) · [Migrating to v4](https://orqc.7nohe.dev/guides/migrating-to-v4/) · [Coming from openapi-react-query](https://orqc.7nohe.dev/guides/migrating-from-openapi-react-query/) · [Benchmarks](https://orqc.7nohe.dev/guides/benchmarks/)
 
