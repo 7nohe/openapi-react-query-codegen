@@ -11,12 +11,12 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",
-    "@astrojs/markdown-satteri": "0.4.10",
-    "@astrojs/sitemap": "3.7.6",
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@astrojs/sitemap": "3.7.8",
     "@astrojs/starlight": "^0.43.1",
-    "@fontsource-variable/ibm-plex-sans": "5.3.0",
-    "@fontsource/ibm-plex-mono": "5.3.0",
-    "astro": "~7.4.5",
+    "@fontsource-variable/ibm-plex-sans": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "astro": "~7.5.1",
     "sharp": "^0.35.5",
     "starlight-llms-txt": "0.12.0",
     "typescript": "^5.6.3"
