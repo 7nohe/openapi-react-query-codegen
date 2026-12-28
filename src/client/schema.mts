@@ -295,13 +295,7 @@ export function impliedType(schema: Json): "object" | "array" | undefined {
  * `type` this generator does not know, which is none of the rest.
  */
 export type SchemaKind =
-  | "string"
-  | "number"
-  | "boolean"
-  | "null"
-  | "array"
-  | "object"
-  | "other";
+  "string" | "number" | "boolean" | "null" | "array" | "object" | "other";
 
 const ALL_KINDS: readonly SchemaKind[] = [
   "string",

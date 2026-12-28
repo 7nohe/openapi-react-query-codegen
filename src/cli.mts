@@ -9,10 +9,7 @@ import { runCli } from "./runCli.mjs";
  * spellings are accepted as deprecated aliases for v3 command lines.
  */
 export type ClientChoice =
-  | "fetch"
-  | "axios"
-  | "@hey-api/client-fetch"
-  | "@hey-api/client-axios";
+  "fetch" | "axios" | "@hey-api/client-fetch" | "@hey-api/client-axios";
 
 export type LimitedUserConfig = {
   input: string;
