@@ -7,13 +7,7 @@ export interface ClientOptions {
 export type BodyType = "json" | "form-data" | "urlencoded";
 
 export type ParseAs =
-  | "arrayBuffer"
-  | "auto"
-  | "blob"
-  | "formData"
-  | "json"
-  | "stream"
-  | "text";
+  "arrayBuffer" | "auto" | "blob" | "formData" | "json" | "stream" | "text";
 
 export type ArrayStyle = "form" | "spaceDelimited" | "pipeDelimited";
 export type ObjectStyle = "form" | "deepObject";
