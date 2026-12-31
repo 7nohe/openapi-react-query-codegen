@@ -92,6 +92,8 @@
       "ajv": "8.18.0",
       "axios": "1.22.0",
       "cross-spawn@7": "7.1.2",
+      "css-select@6": "7.0.0",
+      "css-what@7": "8.1.0",
       "devalue": "5.9.4",
       "follow-redirects": "1.16.2",
       "form-data": "4.0.6",
