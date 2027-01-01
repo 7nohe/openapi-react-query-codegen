@@ -44,6 +44,8 @@ export const TANSTACK_IMPORTS: NamedImport[] = [
   { name: "FetchInfiniteQueryOptions", isTypeOnly: true },
   { name: "GetNextPageParamFunction", isTypeOnly: true },
   { name: "EnsureQueryDataOptions", isTypeOnly: true },
+  // Not a reserved name, unlike the rest: see the test of this file.
+  { name: "DataTag", isTypeOnly: true },
 ];
 
 /**

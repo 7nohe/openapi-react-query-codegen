@@ -516,3 +516,40 @@ describe("buildQueryHooks", () => {
     });
   });
 });
+
+describe("buildQueryHooks with strictTypes", () => {
+  const strict: GenerationContext = { ...mockFetchContext, strictTypes: true };
+  const missing = { ...mockPaginatableOperation, nextPageMissing: true };
+
+  it.each([buildUseInfiniteQueryHook, buildUseSuspenseInfiniteQueryHook])(
+    "should require getNextPageParam where the response has no next page",
+    (build) => {
+      const { initializer } = build(missing, strict);
+      expect(initializer).toContain(
+        "queryKey: TQueryKey | undefined, options: Omit<",
+      );
+      expect(initializer).toContain(
+        "{ initialPageParam?: number; getNextPageParam: GetNextPageParamFunction<number, NonNullable<Common.FindPaginatedPetsDefaultResponse>> }",
+      );
+      expect(initializer).not.toContain(".nextPage");
+    },
+  );
+
+  it("should keep it optional where there is one", () => {
+    const { initializer } = buildUseInfiniteQueryHook(
+      mockPaginatableOperation,
+      strict,
+    );
+    expect(initializer).toContain("queryKey?: TQueryKey, options?: Omit<");
+    expect(initializer).toContain(".nextPage");
+  });
+
+  it("should change nothing without the option", () => {
+    expect(buildUseInfiniteQueryHook(missing, mockFetchContext)).toEqual(
+      buildUseInfiniteQueryHook(mockPaginatableOperation, mockFetchContext),
+    );
+    expect(buildPrefetchInfiniteQueryFn(missing, strict)).toEqual(
+      buildPrefetchInfiniteQueryFn(mockPaginatableOperation, mockFetchContext),
+    );
+  });
+});

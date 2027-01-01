@@ -153,6 +153,49 @@ export function buildGetNextPageParamExpr(
 }
 
 /**
+ * Whether the caller has to pass `getNextPageParam`: with `--strictTypes`,
+ * where the response has nothing for the generated one to read. It would
+ * return undefined, and paging would end after the first page without an error.
+ */
+export function requiresNextPageParam(
+  op: HookOperation,
+  ctx: GenerationContext,
+): boolean {
+  return ctx.strictTypes === true && op.nextPageMissing === true;
+}
+
+/**
+ * The pagination fields of an infinite query and the caller's options, which
+ * replace them. A required `getNextPageParam` is typed with the page parameter
+ * (`buildRequiredPaginationType`) where the other options have `unknown`, so it
+ * is handed on as one that takes `unknown`.
+ */
+export function buildPaginationFields(
+  op: HookOperation,
+  ctx: GenerationContext,
+): string {
+  const initial = `initialPageParam: ${formatInitialPageParam(ctx, op)}`;
+  return requiresNextPageParam(op, ctx)
+    ? `${initial}, ...options, getNextPageParam: options.getNextPageParam as GetNextPageParamFunction<unknown, ${getPageType(op)}>`
+    : `${initial}, getNextPageParam: ${buildGetNextPageParamExpr(ctx, op)}, ...options`;
+}
+
+/**
+ * The pagination fields as an operation without a next page takes them. They
+ * are spelled out with the type of the page parameter, so that `lastPageParam`
+ * is a number to add one to and not `unknown`.
+ */
+export function buildRequiredPaginationType(
+  op: HookOperation,
+  ctx: GenerationContext,
+): string {
+  const pageParamType = ctx.omitInitialPageParam
+    ? `${getPageParamType(op)} | undefined`
+    : getPageParamType(op);
+  return `{ initialPageParam?: ${pageParamType}; getNextPageParam: GetNextPageParamFunction<${pageParamType}, ${getPageType(op)}> }`;
+}
+
+/**
  * Build an options type where the pagination fields TanStack Query marks as
  * required become optional overrides: the generator supplies them, and
  * callers may replace them for custom pagination schemes (#156, #146).
@@ -251,19 +294,29 @@ function buildInfiniteHook(
 
   const errorType = getErrorType(op, ctx);
   const baseDataType = `Common.${hookNames(op).defaultResponse}`;
-  const dataTypeDefault = suspense
-    ? `InfiniteData<NonNullable<${baseDataType}>>`
-    : `InfiniteData<${baseDataType}>`;
+  // The query function resolves with a page or rejects, so a page is never
+  // undefined. The plain hook keeps saying it can be, except with --strictTypes.
+  const dataTypeDefault =
+    suspense || ctx.strictTypes
+      ? `InfiniteData<NonNullable<${baseDataType}>>`
+      : `InfiniteData<${baseDataType}>`;
 
   const queryFn = buildPagedQueryFn(op, ctx);
-  const infiniteOptions = `initialPageParam: ${formatInitialPageParam(ctx, op)}, getNextPageParam: ${buildGetNextPageParamExpr(ctx, op)}`;
+  const optionsParam = requiresNextPageParam(op, ctx)
+    ? `options: Omit<${optionsTypeName}<${getPageType(op)}, TError, TData>, "queryKey" | "queryFn" | "initialPageParam" | "getNextPageParam"> & ${buildRequiredPaginationType(op, ctx)}`
+    : `options?: ${buildOverridableInfiniteOptionsType(optionsTypeName, getPageType(op))}`;
 
-  const body = `${hookCall}({ queryKey: Common.${hookNames(op).infiniteKeyFn}(clientOptions, queryKey), queryFn: ${queryFn}, ${infiniteOptions}, ...options })`;
+  // A required parameter cannot follow an optional one.
+  const queryKeyParam = requiresNextPageParam(op, ctx)
+    ? "queryKey: TQueryKey | undefined"
+    : "queryKey?: TQueryKey";
+
+  const body = `${hookCall}({ queryKey: Common.${hookNames(op).infiniteKeyFn}(clientOptions, queryKey), queryFn: ${queryFn}, ${buildPaginationFields(op, ctx)} })`;
 
   return operationConst(
     op,
     hookName,
-    `<TData = ${dataTypeDefault}, TError = ${errorType}, TQueryKey extends Array<unknown> = unknown[]>(${buildInfiniteClientOptionsParam(op)}, queryKey?: TQueryKey, options?: ${buildOverridableInfiniteOptionsType(optionsTypeName, getPageType(op))}) => ${body}`,
+    `<TData = ${dataTypeDefault}, TError = ${errorType}, TQueryKey extends Array<unknown> = unknown[]>(${buildInfiniteClientOptionsParam(op)}, ${queryKeyParam}, ${optionsParam}) => ${body}`,
     [...pagedModels(op), ...errorModels(op)],
   );
 }

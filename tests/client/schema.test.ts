@@ -3,6 +3,7 @@ import {
   componentSchemaKey,
   docComment,
   findReadWriteOnlyKeys,
+  mayHaveProperty,
   renderComponentSchema,
   renderSchema,
   type SchemaCtx,
@@ -1386,5 +1387,64 @@ describe("discriminator mappings to names with a dot", () => {
         zooCtx,
       ),
     ).toBe('({ kind: "Zoo.Cat" } & ZooCat) | ({ kind: "Zoo.Dog" } & ZooDog)');
+  });
+});
+
+describe("mayHaveProperty", () => {
+  const spec = {
+    components: {
+      schemas: {
+        Paged: { type: "object", properties: { next: { type: "integer" } } },
+        Items: { type: "object", properties: { items: { type: "array" } } },
+        Loop: { allOf: [{ $ref: "#/components/schemas/Loop" }] },
+      },
+    },
+  };
+  const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+  const may = (schema: unknown, property = "next") =>
+    mayHaveProperty(spec, schema, property.split("."));
+
+  test.each([
+    ["an array", { type: "array", items: ref("Paged") }],
+    ["a string", { type: "string" }],
+    ["an object that lists others", ref("Items")],
+    ["an object closed to others", { ...ref("Items"), nullable: true }],
+    ["a composition of such objects", { allOf: [ref("Items"), ref("Items")] }],
+    ["a union of such objects", { oneOf: [ref("Items"), { type: "array" }] }],
+    ["a schema nothing matches", false],
+  ])("rules it out for %s", (_, schema) => {
+    expect(may(schema)).toBe(false);
+  });
+
+  test.each([
+    ["an object that lists it", ref("Paged")],
+    [
+      "a composition with one that does",
+      { allOf: [ref("Items"), ref("Paged")] },
+    ],
+    ["a union with one that does", { anyOf: [ref("Items"), ref("Paged")] }],
+    ["an object that lists nothing", { type: "object" }],
+    ["an object with empty properties", { type: "object", properties: {} }],
+    [
+      "an object open to others",
+      { properties: { items: {} }, additionalProperties: true },
+    ],
+    ["a pattern", { properties: { a: {} }, patternProperties: { "^n": {} } }],
+    ["a schema that says nothing", {}],
+    ["no schema", undefined],
+    ["a schema that refers to itself", ref("Loop")],
+  ])("does not for %s", (_, schema) => {
+    expect(may(schema)).toBe(true);
+  });
+
+  test("follows a path", () => {
+    const schema = {
+      type: "object",
+      properties: { meta: ref("Paged"), links: ref("Items") },
+    };
+    expect(may(schema, "meta.next")).toBe(true);
+    expect(may(schema, "links.next")).toBe(false);
+    expect(may(schema, "next")).toBe(false);
+    expect(may({ type: "array" }, "0.next")).toBe(true);
   });
 });

@@ -30,6 +30,12 @@ export interface OperationInfo {
   pageParamModels?: string[];
   /** Resolved primitive kind of the configured page query parameter */
   pageParamTypeKind?: PageParamTypeKind;
+  /**
+   * Whether the response is described and has no property of the name given by
+   * `--nextPageParam`, so nothing in it says which page comes next. Not set
+   * when the response has one, or when the specification leaves it open.
+   */
+  nextPageMissing?: boolean;
 }
 
 export type PageParamTypeKind = "string" | "number" | "other";
@@ -56,6 +62,11 @@ export interface GenerationContext {
    * resolves modules the Node way (`node16` / `nodenext`), else none.
    */
   importExtension?: "" | ".js";
+  /**
+   * `--strictTypes`: make what type-checks and then goes wrong a type error.
+   * The output without it must not change within a major version.
+   */
+  strictTypes?: boolean;
 }
 
 /**

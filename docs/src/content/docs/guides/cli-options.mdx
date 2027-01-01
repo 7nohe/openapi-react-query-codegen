@@ -29,6 +29,15 @@ Initial page value to infinite query. The default value is `1`.
 
 Send no initial page parameter at all. When set, the generated infinite queries use `initialPageParam: undefined` and omit the page parameter from the first request entirely, so the initial page is fetched without it. Useful for APIs that expect no page parameter (or an empty one) on the first request. This overrides `--initialPageParam`.
 
+### --strictTypes
+
+Turn two mistakes that type-check today, and then go wrong in the browser, into type errors. Recommended for new projects, and above all where a coding agent writes the code: it finishes when `tsc` passes. Off by default in v4, because it can report errors in code that exists. It will be the default in v5.
+
+- **Infinite queries whose response has no next page.** The generated `getNextPageParam` reads the property named by `--nextPageParam`. Where the specification describes a response without that property, it finds nothing and paging ends after the first page. With this option, `useXxxInfinite`, `useXxxSuspenseInfinite` and `xxxInfiniteOptions` of such an operation require a `getNextPageParam` of yours. An operation whose response has the property, or is not described, keeps the optional one. See [Usage](/guides/usage/#when-the-response-has-no-next-page).
+- **Query keys with the type of their data.** `UseXxxKeyFn` and `UseXxxInfiniteKeyFn` return a key that carries the type of the cached data, as the key of a `queryOptions` factory does. `queryClient.setQueryData` then rejects anything else, such as the whole response of a mutation, and `getQueryData` needs no type argument.
+
+The pages of `useXxxInfinite` are also typed without `undefined`, so `data.pages.flat()` gives the items. Nothing changes at run time.
+
 ## Client Options
 
 The generated client (under the `openapi/requests` directory) is produced by this package's own client generator: types, SDK functions and a small self-contained HTTP runtime. Nothing in the generated `requests` directory depends on this package at runtime.

@@ -1,0 +1,115 @@
+openapi: "3.0.3"
+info:
+  title: Next page
+  version: 1.0.0
+paths:
+  # The response says nothing about the next page.
+  /issues:
+    get:
+      operationId: listIssues
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer }
+        - name: per_page
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: a page of issues
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Issue" }
+    post:
+      operationId: createIssue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Issue" }
+  # The same, with a required parameter and a cursor.
+  /projects/{project}/events:
+    get:
+      operationId: listEvents
+      parameters:
+        - name: project
+          in: path
+          required: true
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: a page of events
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Issue" }
+                  cursor: { type: string }
+  # The response has the property the generator looks for.
+  /pets:
+    get:
+      operationId: listPets
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: a page of pets
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [pets]
+                properties:
+                  pets:
+                    type: array
+                    items: { $ref: "#/components/schemas/DataTag" }
+                  nextPage: { type: integer }
+  # The specification does not describe the response.
+  /logs:
+    get:
+      operationId: listLogs
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: a page of logs
+          content:
+            application/json:
+              schema: { type: object }
+components:
+  schemas:
+    Issue:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+    # Named like the type --strictTypes imports from TanStack Query.
+    DataTag:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }

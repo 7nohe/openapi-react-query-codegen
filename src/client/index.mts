@@ -17,11 +17,12 @@ import { capitalizeFirst } from "./naming.mjs";
 import {
   buildSchemaNames,
   buildWritableNames,
+  classifyResponses,
   collectOperations,
   type OperationIR,
   schemaPrimitiveKind,
 } from "./operations.mjs";
-import { renderSchema, type SchemaCtx } from "./schema.mjs";
+import { mayHaveProperty, renderSchema, type SchemaCtx } from "./schema.mjs";
 import { bundleExternalRefs, type Doc, loadSpec } from "./spec.mjs";
 
 export type { MswMajor } from "./emitMocks.mjs";
@@ -48,6 +49,8 @@ export interface ClientGenOptions {
   noOperationId?: boolean;
   /** Query parameter used for pagination. */
   pageParam: string;
+  /** Response property that holds the next page, as a dot path. */
+  nextPageParam?: string;
   /**
    * Generate `schemas.gen.ts` with the component schemas as constants. `form`
    * leaves out descriptions and titles. Off when `false` or not set.
@@ -95,10 +98,31 @@ function assertSupported(doc: Doc): void {
   }
 }
 
+/**
+ * Whether every described response of an operation lacks the property the next
+ * page is read from. A response without a schema says nothing either way.
+ */
+function lacksNextPage(
+  operation: OperationIR,
+  doc: Doc,
+  nextPageParam: string,
+): boolean {
+  const described = classifyResponses(operation).responses.filter(
+    (response) => response.mediaTypes.length > 0,
+  );
+  return (
+    described.length > 0 &&
+    described.every(
+      (response) =>
+        !mayHaveProperty(doc, response.schema, nextPageParam.split(".")),
+    )
+  );
+}
+
 function toOperationInfo(
   operation: OperationIR,
   ctx: SchemaCtx,
-  pageParam: string,
+  { pageParam, nextPageParam }: ClientGenOptions,
   emittedTypes: ReadonlySet<string>,
 ): OperationInfo {
   const method = operation.method.toUpperCase();
@@ -133,6 +157,12 @@ function toOperationInfo(
     pageParamTypeKind: pageParameter
       ? schemaPrimitiveKind(ctx.doc, pageParameter.schema)
       : undefined,
+    nextPageMissing:
+      pageParameter !== undefined &&
+      nextPageParam !== undefined &&
+      lacksNextPage(operation, ctx.doc, nextPageParam)
+        ? true
+        : undefined,
   };
 }
 
@@ -223,7 +253,7 @@ export async function generateClient(
     files,
     mockFiles: mocks?.files,
     operations: operations.map((operation) =>
-      toOperationInfo(operation, ctx, options.pageParam, emittedTypes),
+      toOperationInfo(operation, ctx, options, emittedTypes),
     ),
     modelNames: types.exportedNames,
     serviceNames: operations.map((operation) => operation.functionName),

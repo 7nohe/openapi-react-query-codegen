@@ -14,6 +14,7 @@ export const createSource = ({
   initialPageParam,
   omitInitialPageParam,
   importExtension = "",
+  strictTypes = false,
 }: {
   generated: Pick<GeneratedClient, "operations">;
   client: ClientKind;
@@ -24,6 +25,7 @@ export const createSource = ({
   omitInitialPageParam: boolean;
   /** Extension of the relative imports; see `detectImportExtension`. */
   importExtension?: "" | ".js";
+  strictTypes?: boolean;
 }): GeneratedFile[] => {
   const ctx: GenerationContext = {
     client,
@@ -33,6 +35,7 @@ export const createSource = ({
     omitInitialPageParam,
     version,
     importExtension,
+    strictTypes,
   };
   return generateAllFiles(generated.operations, ctx);
 };

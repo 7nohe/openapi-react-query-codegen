@@ -379,6 +379,49 @@ export function schemaKinds(
   return kinds;
 }
 
+/**
+ * Whether a value of a schema can have the property at a path. Only a schema
+ * that lists its properties, or allows no object at all, rules one out: one
+ * that says nothing, or allows additional properties, may have any.
+ */
+export function mayHaveProperty(
+  doc: Doc,
+  schema: Json,
+  path: readonly string[],
+  depth = 0,
+): boolean {
+  if (path.length === 0) return true;
+  if (schema === false) return false;
+  if (!schema || typeof schema !== "object" || depth > 16) return true;
+  const may = (member: Json, rest = path) =>
+    mayHaveProperty(doc, member, rest, depth + 1);
+
+  const kinds = schemaKinds(doc, schema);
+  const [name, ...rest] = path;
+  if (kinds.has("array") && /^\d+$/.test(name)) return true;
+  if (!kinds.has("object")) return false;
+
+  const parts: boolean[] = [];
+  if (typeof schema.$ref === "string") {
+    parts.push(may(getByPointer(doc, schema.$ref)));
+  }
+  // `properties: {}` lists nothing, and is rendered as an object of anything.
+  const properties: Record<string, Json> = schema.properties ?? {};
+  if (Object.hasOwn(properties, name)) {
+    parts.push(may(properties[name], rest));
+  } else if (schema.additionalProperties || schema.patternProperties) {
+    parts.push(true);
+  } else if (Object.keys(properties).length > 0) {
+    parts.push(false);
+  }
+  for (const key of ["allOf", "oneOf", "anyOf"] as const) {
+    if (!Array.isArray(schema[key]) || schema[key].length === 0) continue;
+    parts.push((schema[key] as Json[]).some((member) => may(member)));
+  }
+  // Nothing that describes the object: it may be anything.
+  return parts.length === 0 || parts.includes(true);
+}
+
 /** Render the TypeScript type for an OpenAPI schema object. */
 export function renderSchema(
   schema: Json,

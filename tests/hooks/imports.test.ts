@@ -143,9 +143,12 @@ describe("printImports", () => {
 // which only works while nothing from a specification can have that name.
 describe("the names the hook files use", () => {
   const types = [
-    ...TANSTACK_IMPORTS.filter((named) => named.isTypeOnly).map(
-      (named) => named.name,
-    ),
+    // `DataTag` is the exception: reserving it would rename a schema of that name
+    // for everyone. Only common.ts mentions it, with --strictTypes, and the
+    // models common.ts imports are all named `XData`.
+    ...TANSTACK_IMPORTS.filter(
+      (named) => named.isTypeOnly && named.name !== "DataTag",
+    ).map((named) => named.name),
     "Options",
     "Common",
     "AxiosError",
