@@ -37,7 +37,7 @@ This project publishes only `@7nohe/openapi-react-query-codegen` and its short n
 :::
 
 :::note
-The generator needs Node.js 24 or later. On Node.js 22, npm installs version 3 instead without saying so, and Yarn 1 stops with an engine error. Check `node -v` when the `orqc` command is not found: version 3 calls it `openapi-rq`.
+The generator needs Node.js 22.18 or later. On an older one, npm installs an old version of this package instead without saying so, and Yarn 1 stops with an engine error. Check `node -v` when the `orqc` command is not found: the versions before 4 call it `openapi-rq`. Version 4.0 needed Node.js 24, so a project on Node.js 22 may have version 3; `npm install -D @7nohe/openapi-react-query-codegen@latest` updates it.
 :::
 
 Register the command to the `scripts` property in your package.json file. A script only runs the version installed in the project, so the output always matches your lockfile.

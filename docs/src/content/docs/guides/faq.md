@@ -19,7 +19,7 @@ Yes. v4 is the current release line, and `npm install -D @7nohe/openapi-react-qu
 
 ### What does it require?
 
-Node.js 24 or later to run the generator, and `@tanstack/react-query` 5 in the project. The generated code compiles with TypeScript 5, 6 and 7 and has no Node.js requirement of its own.
+Node.js 22.18 or later to run the generator, and `@tanstack/react-query` 5 in the project. The generated code compiles with TypeScript 5, 6 and 7 and has no Node.js requirement of its own.
 
 ### Does it work with Vue, Svelte, Solid or Angular?
 

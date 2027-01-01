@@ -24,6 +24,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read # only to check out the repository
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version `engines` allows, and the one after it.
+        node: [22.18.0, 24.20.0]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +43,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.20.0
+          node-version: ${{ matrix.node }}
           package-manager-cache: false
 
       - name: Build and pack
@@ -54,7 +59,8 @@ jobs:
       # The ranges float and there is no lockfile on purpose: a user's first
       # install resolves the same way. TypeScript is the project's own: the
       # package does not depend on it, and the newest release is what a new
-      # project gets.
+      # project gets. `--engine-strict` fails when a package a user gets does
+      # not support this Node.js.
       - name: Install like a user
         working-directory: ${{ runner.temp }}
         run: |
@@ -64,7 +70,7 @@ jobs:
           cd app
           npm init -y > /dev/null
           before=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
-          npm install --ignore-scripts --no-fund --no-audit --before "$before" \
+          npm install --engine-strict --ignore-scripts --no-fund --no-audit --before "$before" \
             "$RUNNER_TEMP"/package/*.tgz @tanstack/react-query@5 @types/react@19 typescript
           npm ls --depth=0
           npm ls --all typescript || true

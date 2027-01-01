@@ -112,7 +112,7 @@ The client generator is part of this package, so the generated `requests/` direc
 
 ## Requirements
 
-- Node.js 24+
+- Node.js 22.18+
 - `@tanstack/react-query` 5.x (peer dependency)
 - `commander` 12–15 (peer dependency)
 - TypeScript 5.x, 6.x or 7.x to compile the generated code. It is not a peer dependency: the generator does not use the `typescript` package.
