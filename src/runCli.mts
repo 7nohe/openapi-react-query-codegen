@@ -117,6 +117,10 @@ export function buildProgram(
       "--omitInitialPageParam",
       "Send no initial page parameter at all (overrides --initialPageParam)",
     )
+    .option(
+      "--strictTypes",
+      "Type the query keys with their data, and require getNextPageParam where the response has no next page",
+    )
     .addOption(
       new Option(
         "--mock <value>",

@@ -49,6 +49,7 @@ Add a script and run it whenever the spec changes:
 | `--pageParam <name>` | `page` | query param that turns a GET into an infinite query |
 | `--nextPageParam <path>` | `nextPage` | response field holding the next page (dot path allowed, e.g. `meta.next`) |
 | `--initialPageParam <value>` / `--omitInitialPageParam` | `1` | first page value, or send none |
+| `--strictTypes` | off | type errors for mistakes that otherwise only show at run time (see below); recommended for new projects |
 | `--agentsMd [file]` | off | also keep a lookup guide for agents in `AGENTS.md` (or the file named), see below |
 | `--check` | off | do not update the output; exit 1 if it is out of date (see below) |
 | `--json` | off | errors as one JSON line on stderr (see below) |
@@ -124,6 +125,11 @@ mutate({ body: { name: "Fluffy" } });
 ```
 
 Wrap the app in TanStack Query's `QueryClientProvider` as usual.
+
+Two things type-check and then go wrong, unless the project generates with `--strictTypes`, which makes both type errors (the first one where the specification describes the response: a bare `type: object` may have the property):
+
+- `useFindPetsInfinite` of an operation whose response has no `nextPage` (or the property named by `--nextPageParam`) stops after the first page. Pass `getNextPageParam` in the third argument: `useFindPetsInfinite(clientOptions, undefined, { getNextPageParam: (lastPage, allPages) => ... })`.
+- `setQueryData(UseFindPetsKeyFn(clientOptions), result)` with the result of a mutation caches the whole response. Pass `result.data`.
 
 ### Mocks: `--mock msw`
 

@@ -211,6 +211,18 @@ export default App;
 ```
 
 
+To write the result of a mutation into the cache instead of fetching again, pass the body of the response, which is in `data`:
+
+```tsx
+const { mutate } = useUpdatePet(undefined, {
+  onSuccess: ({ data }, { path }) => {
+    queryClient.setQueryData(UseFindPetByIdKeyFn({ path }), data);
+  },
+});
+```
+
+With [`--strictTypes`](/guides/cli-options/#--stricttypes) the key carries the type of the cached data, so passing the whole response is a type error.
+
 ## Using the generated `useInfiniteQuery` hooks
 
 This feature will generate a function in infiniteQueries.ts when the name specified by the `pageParam` option exists in the query parameters of a GET operation. The generated `getNextPageParam` reads the next page from the response property named by the `nextPageParam` option.
@@ -277,6 +289,25 @@ const { data, fetchNextPage } = useFindPaginatedPetsInfinite({
   query: { tags: [], limit: 10 }
 });
 ```
+
+### When the response has no next page
+
+Many APIs take a page number and do not say in the response which page comes next: they return a plain array, or a total. The generated `getNextPageParam` then finds nothing, `hasNextPage` stays `false` and the list ends after the first page, without an error. Pass your own in the third argument:
+
+```ts
+const limit = 10;
+const { data, fetchNextPage, hasNextPage } = useListIssuesInfinite(
+  { query: { limit } },
+  undefined,
+  {
+    // A page that is not full is the last one. Pages are counted from 1 here.
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length < limit ? undefined : allPages.length + 1,
+  },
+);
+```
+
+With [`--strictTypes`](/guides/cli-options/#--stricttypes) leaving it out is a type error where the specification describes such a response. A bare `type: object` may have the property, so it is not reported. The option also gives the third argument of `getNextPageParam`, the last page parameter, its type: `lastPageParam + 1` works wherever the count starts.
 
 ## Using the generated `queryOptions` factories
 

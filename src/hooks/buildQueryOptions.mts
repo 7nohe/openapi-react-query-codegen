@@ -1,13 +1,14 @@
 import type { GenerationContext } from "../types.mjs";
 import {
   buildClientOptionsParam,
-  buildGetNextPageParamExpr,
   buildInfiniteClientOptionsParam,
   buildPagedQueryFn,
-  formatInitialPageParam,
+  buildPaginationFields,
+  buildRequiredPaginationType,
   getPageType,
   pagedModels,
   QUERY_SDK_CALL_ARGS,
+  requiresNextPageParam,
 } from "./buildQueryHooks.mjs";
 import { type HookOperation, hookNames } from "./hookNames.mjs";
 import { dataModels, operationConst } from "./operationNames.mjs";
@@ -60,19 +61,25 @@ export function buildInfiniteQueryOptionsFn(
   const fnName = hookNames(op).infiniteOptions;
 
   const queryFn = buildPagedQueryFn(op, ctx);
-  const infiniteOptions = `initialPageParam: ${formatInitialPageParam(ctx, op)}, getNextPageParam: ${buildGetNextPageParamExpr(ctx, op)}`;
 
   // Only the pagination fields are overridable here: the factory's return type
   // is what every downstream consumer infers from, and a wider options type
   // (select, placeholderData, ...) would make that inference ambiguous (#203).
-  const optionsParam = `options?: Partial<Pick<UseInfiniteQueryOptions<${getPageType(op)}>, "initialPageParam" | "getNextPageParam">>`;
+  const optionsParam = requiresNextPageParam(op, ctx)
+    ? `options: ${buildRequiredPaginationType(op, ctx)}`
+    : `options?: Partial<Pick<UseInfiniteQueryOptions<${getPageType(op, ctx)}>, "initialPageParam" | "getNextPageParam">>`;
 
-  const body = `infiniteQueryOptions({ queryKey: Common.${hookNames(op).infiniteKeyFn}(clientOptions, queryKey), queryFn: ${queryFn}, ${infiniteOptions}, ...options })`;
+  // A required parameter cannot follow an optional one.
+  const queryKeyParam = requiresNextPageParam(op, ctx)
+    ? "queryKey: Array<unknown> | undefined"
+    : "queryKey?: Array<unknown>";
+
+  const body = `infiniteQueryOptions({ queryKey: Common.${hookNames(op).infiniteKeyFn}(clientOptions, queryKey), queryFn: ${queryFn}, ${buildPaginationFields(op, ctx)} })`;
 
   return operationConst(
     op,
     fnName,
-    `(${buildInfiniteClientOptionsParam(op)}, queryKey?: Array<unknown>, ${optionsParam}) => ${body}`,
+    `(${buildInfiniteClientOptionsParam(op)}, ${queryKeyParam}, ${optionsParam}) => ${body}`,
     pagedModels(op),
   );
 }

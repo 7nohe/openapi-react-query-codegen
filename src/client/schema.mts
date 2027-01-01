@@ -332,18 +332,33 @@ function kindOfValue(value: unknown): SchemaKind {
  * how the members of a union are told apart) goes by it.
  *
  * `nullable` adds nothing: no caller tells a value from its absence by it.
+ *
+ * `known` holds what was read before. A schema is in it as one that allows
+ * everything while it is being read, so one that refers to itself narrows
+ * nothing, and each schema is read once however often others refer to it.
  */
 export function schemaKinds(
   doc: Doc,
   schema: Json,
-  depth = 0,
+  known = new Map<Json, Set<SchemaKind>>(),
 ): Set<SchemaKind> {
   if (schema === false) return new Set();
-  if (!schema || typeof schema !== "object" || depth > 16) {
-    return new Set(ALL_KINDS);
-  }
+  if (!schema || typeof schema !== "object") return new Set(ALL_KINDS);
+  const before = known.get(schema);
+  if (before) return before;
+  known.set(schema, new Set(ALL_KINDS));
+  const kinds = readKinds(doc, schema, known);
+  known.set(schema, kinds);
+  return kinds;
+}
+
+function readKinds(
+  doc: Doc,
+  schema: Json,
+  known: Map<Json, Set<SchemaKind>>,
+): Set<SchemaKind> {
   if (typeof schema.$ref === "string") {
-    return schemaKinds(doc, getByPointer(doc, schema.$ref), depth + 1);
+    return schemaKinds(doc, getByPointer(doc, schema.$ref), known);
   }
   if (schema.const !== undefined) return new Set([kindOfValue(schema.const)]);
   if (Array.isArray(schema.enum)) {
@@ -364,19 +379,96 @@ export function schemaKinds(
     kinds = new Set([...kinds].filter((kind) => other.has(kind)));
   };
   for (const member of Array.isArray(schema.allOf) ? schema.allOf : []) {
-    narrow(schemaKinds(doc, member, depth + 1));
+    narrow(schemaKinds(doc, member, known));
   }
   for (const key of ["oneOf", "anyOf"] as const) {
     if (!Array.isArray(schema[key]) || schema[key].length === 0) continue;
     narrow(
       new Set(
         (schema[key] as Json[]).flatMap((member) => [
-          ...schemaKinds(doc, member, depth + 1),
+          ...schemaKinds(doc, member, known),
         ]),
       ),
     );
   }
   return kinds;
+}
+
+/**
+ * Whether a response can have the property at a path, as its rendered type
+ * has it. Only a schema that lists its properties, or allows no object at all,
+ * rules one out: one that says nothing, or allows additional properties, may
+ * have any. A `writeOnly` property is not part of a response.
+ *
+ * `known` holds the answers per length of the path that is left, and `kinds`
+ * what `schemaKinds` read, for the reasons given there.
+ */
+export function mayHaveProperty(
+  doc: Doc,
+  schema: Json,
+  path: readonly string[],
+  known = new Map<number, Map<Json, boolean>>(),
+  kinds = new Map<Json, Set<SchemaKind>>(),
+): boolean {
+  if (path.length === 0) return true;
+  if (schema === false) return false;
+  if (!schema || typeof schema !== "object") return true;
+  const answers = known.get(path.length) ?? new Map<Json, boolean>();
+  known.set(path.length, answers);
+  const before = answers.get(schema);
+  if (before !== undefined) return before;
+  answers.set(schema, true);
+  const answer = readMayHaveProperty(doc, schema, path, known, kinds);
+  answers.set(schema, answer);
+  return answer;
+}
+
+function readMayHaveProperty(
+  doc: Doc,
+  schema: Json,
+  path: readonly string[],
+  known: Map<number, Map<Json, boolean>>,
+  knownKinds: Map<Json, Set<SchemaKind>>,
+): boolean {
+  const may = (member: Json, rest = path) =>
+    mayHaveProperty(doc, member, rest, known, knownKinds);
+
+  const kinds = schemaKinds(doc, schema, knownKinds);
+  const [name, ...rest] = path;
+  if (kinds.has("array") && /^\d+$/.test(name)) return true;
+  if (!kinds.has("object")) return false;
+
+  const parts: boolean[] = [];
+  if (typeof schema.$ref === "string") {
+    parts.push(may(getByPointer(doc, schema.$ref)));
+  }
+  // `properties: {}` lists nothing, and is rendered as an object of anything.
+  const properties: Record<string, Json> = schema.properties ?? {};
+  if (
+    Object.hasOwn(properties, name) &&
+    !hasFlag(doc, properties[name], "writeOnly")
+  ) {
+    parts.push(may(properties[name], rest));
+  } else if (schema.additionalProperties || schema.patternProperties) {
+    parts.push(true);
+  } else if (
+    Object.keys(properties).length > 0 ||
+    schema.additionalProperties === false
+  ) {
+    parts.push(false);
+  }
+  for (const key of ["allOf", "oneOf", "anyOf"] as const) {
+    if (!Array.isArray(schema[key])) continue;
+    // A value has to match every member of `allOf`, so a member that says
+    // nothing about the properties adds none to what the others list.
+    const members = (schema[key] as Json[]).filter(
+      (member) =>
+        key !== "allOf" || !(isRequiredOnly(member) || saysNothing(member)),
+    );
+    if (members.length > 0) parts.push(members.some((member) => may(member)));
+  }
+  // Nothing that describes the object: it may be anything.
+  return parts.length === 0 || parts.includes(true);
 }
 
 /** Render the TypeScript type for an OpenAPI schema object. */
@@ -561,6 +653,22 @@ export function isRequiredOnly(member: Json): boolean {
   return Array.isArray(member.allOf)
     ? member.allOf.every(isRequiredOnly)
     : Array.isArray(member.required);
+}
+
+/** A schema that allows any value: a description alone, say. */
+function saysNothing(schema: Json): boolean {
+  return (
+    schema === true ||
+    (typeof schema === "object" &&
+      schema !== null &&
+      [
+        "type",
+        "allOf",
+        "patternProperties",
+        "required",
+        ...TYPE_KEYWORDS,
+      ].every((key) => schema[key] === undefined))
+  );
 }
 
 /** The declaration of `name` in a schema or in what it is composed of. */

@@ -1,5 +1,5 @@
 import type { GenerationContext } from "../types.mjs";
-import { buildClientOptionsParam } from "./buildQueryHooks.mjs";
+import { buildClientOptionsParam, definedType } from "./buildQueryHooks.mjs";
 import { type HookOperation, hookNames } from "./hookNames.mjs";
 import { dataModels, getDataTypeName } from "./operationNames.mjs";
 import type { ConstStatement, TypeStatement } from "./statement.mjs";
@@ -64,15 +64,34 @@ export function buildKeyConst(op: HookOperation): ConstStatement {
 }
 
 /**
+ * The type assertion on what a key function returns. With `--strictTypes` the
+ * key carries the type of its cache entry, as the key of a `queryOptions`
+ * factory does, so `setQueryData` rejects anything else (the response of a
+ * mutation where its `data` belongs, say) and `getQueryData` needs no cast.
+ *
+ * Only two type arguments are written: the third, the error type, came later
+ * in the v5 line. The type is imported in place, because a schema may have its
+ * name: reserving the name would rename that schema in the output of everyone.
+ */
+function keyTag(dataType: string, ctx?: GenerationContext): string {
+  return ctx?.strictTypes
+    ? ` as import("@tanstack/react-query").DataTag<unknown[], ${dataType}>`
+    : "";
+}
+
+/**
  * Build query key function.
  * Example: export const UseFindPetsKeyFn = (clientOptions: Options<FindPetsData, true> = {}, queryKey?: Array<unknown>) =>
  *   [useFindPetsKey, ...(queryKey ?? [clientOptions])];
  */
-export function buildQueryKeyFn(op: HookOperation): ConstStatement {
+export function buildQueryKeyFn(
+  op: HookOperation,
+  ctx?: GenerationContext,
+): ConstStatement {
   return {
     kind: "const",
     name: hookNames(op).keyFn,
-    initializer: `(${buildClientOptionsParam(op)}, queryKey?: Array<unknown>) => [${hookNames(op).key}, ...(queryKey ?? [clientOptions])]`,
+    initializer: `(${buildClientOptionsParam(op)}, queryKey?: Array<unknown>) => [${hookNames(op).key}, ...(queryKey ?? [clientOptions])]${keyTag(hookNames(op).defaultResponse, ctx)}`,
     models: dataModels(op),
   };
 }
@@ -137,7 +156,10 @@ export function buildInfiniteQueryKeyConst(op: HookOperation): ConstStatement {
  * Example: export const UseFindPaginatedPetsInfiniteKeyFn = (clientOptions: FindPaginatedPetsInfiniteClientOptions = {}, queryKey?: Array<unknown>) =>
  *   [...useFindPaginatedPetsInfiniteKey, ...(queryKey ?? [clientOptions])];
  */
-export function buildInfiniteQueryKeyFn(op: HookOperation): ConstStatement {
+export function buildInfiniteQueryKeyFn(
+  op: HookOperation,
+  ctx?: GenerationContext,
+): ConstStatement {
   const names = hookNames(op);
   const defaultValue = op.allParamsOptional ? " = {}" : "";
   const params = [
@@ -148,6 +170,6 @@ export function buildInfiniteQueryKeyFn(op: HookOperation): ConstStatement {
   return {
     kind: "const",
     name: names.infiniteKeyFn,
-    initializer: `(${params.join(", ")}) => [...${names.infiniteKey}, ...(queryKey ?? [clientOptions])]`,
+    initializer: `(${params.join(", ")}) => [...${names.infiniteKey}, ...(queryKey ?? [clientOptions])]${keyTag(`InfiniteData<${definedType(names.defaultResponse, ctx)}>`, ctx)}`,
   };
 }

@@ -36,6 +36,10 @@ How it differs from Orval, Kubb, Hey API and openapi-react-query is on the [Comp
 This project publishes only `@7nohe/openapi-react-query-codegen` and its short name `@7nohe/orqc`. The unscoped `openapi-react-query-codegen` and `openapi-rq` and the copies under other scopes on npm are published by third parties, not by this project.
 :::
 
+:::note
+The generator needs Node.js 24 or later. On Node.js 22, npm installs version 3 instead without saying so, and Yarn 1 stops with an engine error. Check `node -v` when the `orqc` command is not found: version 3 calls it `openapi-rq`.
+:::
+
 Register the command to the `scripts` property in your package.json file. A script only runs the version installed in the project, so the output always matches your lockfile.
 
 ```json
@@ -125,7 +129,6 @@ import { client } from "../openapi/requests/services.gen";
 
 client.setConfig({
   baseUrl: "YOUR_BASE_URL",
-  throwOnError: true, // If you want to handle errors on `onError` callback of `useQuery` and `useMutation`, set this to `true`
 });
 
 client.interceptors.request.use((config) => {

@@ -117,6 +117,10 @@ async function runGenerate(
       mocks: msw ? { mswMajor: msw.major } : undefined,
       noOperationId: formattedOptions.noOperationId,
       pageParam: formattedOptions.pageParam,
+      // Only --strictTypes asks which responses have no next page.
+      nextPageParam: formattedOptions.strictTypes
+        ? formattedOptions.nextPageParam
+        : undefined,
       schemas: formattedOptions.noSchemas
         ? false
         : (formattedOptions.schemaType ?? "json"),
@@ -143,6 +147,7 @@ async function runGenerate(
     nextPageParam: formattedOptions.nextPageParam,
     initialPageParam: formattedOptions.initialPageParam.toString(),
     omitInitialPageParam: formattedOptions.omitInitialPageParam ?? false,
+    strictTypes: formattedOptions.strictTypes ?? false,
     importExtension,
   });
   const queriesOutputPath = buildQueriesOutputPath(options.output);
