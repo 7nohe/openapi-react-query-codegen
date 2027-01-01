@@ -300,14 +300,14 @@ const { data, fetchNextPage, hasNextPage } = useListIssuesInfinite(
   { query: { limit } },
   undefined,
   {
-    // A page that is not full is the last one.
+    // A page that is not full is the last one. Pages are counted from 1 here.
     getNextPageParam: (lastPage, allPages) =>
       lastPage.length < limit ? undefined : allPages.length + 1,
   },
 );
 ```
 
-With [`--strictTypes`](/guides/cli-options/#--stricttypes) leaving it out is a type error for these operations.
+With [`--strictTypes`](/guides/cli-options/#--stricttypes) leaving it out is a type error where the specification describes such a response. A bare `type: object` may have the property, so it is not reported. The option also gives the third argument of `getNextPageParam`, the last page parameter, its type: `lastPageParam + 1` works wherever the count starts.
 
 ## Using the generated `queryOptions` factories
 

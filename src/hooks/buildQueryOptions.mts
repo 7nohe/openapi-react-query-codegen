@@ -67,7 +67,7 @@ export function buildInfiniteQueryOptionsFn(
   // (select, placeholderData, ...) would make that inference ambiguous (#203).
   const optionsParam = requiresNextPageParam(op, ctx)
     ? `options: ${buildRequiredPaginationType(op, ctx)}`
-    : `options?: Partial<Pick<UseInfiniteQueryOptions<${getPageType(op)}>, "initialPageParam" | "getNextPageParam">>`;
+    : `options?: Partial<Pick<UseInfiniteQueryOptions<${getPageType(op, ctx)}>, "initialPageParam" | "getNextPageParam">>`;
 
   // A required parameter cannot follow an optional one.
   const queryKeyParam = requiresNextPageParam(op, ctx)

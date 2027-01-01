@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { QueryClient } from "@tanstack/react-query";
 import ts from "typescript";
@@ -13,22 +13,25 @@ import { generateTestClient, inputPath, outputPath } from "./utils";
 const USAGE = `
 import { type InfiniteData, type QueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import {
+  listDraftsInfiniteOptions,
   listEventsInfiniteOptions,
   listIssuesInfiniteOptions,
   listLogsInfiniteOptions,
   listPetsInfiniteOptions,
   type ListIssuesDefaultResponse,
   useCreateIssue,
+  UseListDraftsInfiniteKeyFn,
   UseListIssuesInfiniteKeyFn,
   UseListIssuesKeyFn,
 } from "./queries/index";
 import {
+  useListDraftsInfinite,
   useListIssuesInfinite,
   useListLogsInfinite,
   useListPetsInfinite,
 } from "./queries/infiniteQueries";
 import { prefetchUseListIssuesInfinite } from "./queries/prefetch";
-import { useListIssuesSuspenseInfinite } from "./queries/suspense";
+import { useListDraftsSuspenseInfinite, useListIssuesSuspenseInfinite } from "./queries/suspense";
 import type { DataTag, Issue } from "./requests/types.gen";
 
 declare const queryClient: QueryClient;
@@ -54,6 +57,21 @@ export function mistakes() {
   });
 }
 
+export function nullPages() {
+  // @ts-expect-error a page can be null
+  queryClient.getQueryData(UseListDraftsInfiniteKeyFn())?.pages.map((page) => page.length);
+  // @ts-expect-error
+  const options = { getNextPageParam: (page: Issue[]) => page.length } satisfies Parameters<typeof useListDraftsInfinite>[2];
+  const getNextPageParam = () => undefined;
+  // @ts-expect-error
+  useListDraftsInfinite({}, undefined, { getNextPageParam }).data?.pages.map((page) => page.length);
+  // @ts-expect-error
+  useListDraftsSuspenseInfinite({}, undefined, { getNextPageParam }).data.pages.map((page) => page.length);
+  // @ts-expect-error
+  useInfiniteQuery(listDraftsInfiniteOptions({}, undefined, { getNextPageParam })).data?.pages.map((page) => page.length);
+  return [options, queryClient.getQueryData(UseListDraftsInfiniteKeyFn())?.pages.map((page) => page?.length)];
+}
+
 export function correct() {
   const paged = useListIssuesInfinite({ query: { per_page: 10 } }, undefined, {
     getNextPageParam: (lastPage, _pages, page) => (lastPage.length < 10 ? undefined : page + 1),
@@ -75,7 +93,7 @@ export function correct() {
   prefetchUseListIssuesInfinite(queryClient, {}, { pages: 2, getNextPageParam: (_last, pages) => pages.length + 1 });
 
   // The response has the property, or may have it: nothing more is asked for.
-  const pets: DataTag[] | undefined = useListPetsInfinite().data?.pages.flatMap((page) => page.pets);
+  const tags: DataTag[] | undefined = useListPetsInfinite().data?.pages.flatMap((page) => page.tags);
   useListLogsInfinite();
   useInfiniteQuery(listPetsInfiniteOptions());
   useInfiniteQuery(listLogsInfiniteOptions());
@@ -90,7 +108,7 @@ export function correct() {
   const keys: unknown[][] = [key, UseListIssuesInfiniteKeyFn()];
   for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
   const pages: InfiniteData<Issue[]> | undefined = queryClient.getQueryData(UseListIssuesInfiniteKeyFn());
-  return { ids, pets, pages };
+  return { ids, tags, pages };
 }
 `;
 
@@ -230,6 +248,17 @@ describe("--strictTypes at run time", () => {
       queryClient.getQueryData(queries.UseListIssuesInfiniteKeyFn()),
     ).toMatchObject({ pages, pageParams: [1, 2, 3] });
 
+    // The page parameter is a number: undefined does not replace the first one.
+    requested.length = 0;
+    await new QueryClient().fetchInfiniteQuery({
+      ...queries.listIssuesInfiniteOptions({}, undefined, {
+        initialPageParam: undefined,
+        getNextPageParam,
+      }),
+      pages: 2,
+    });
+    expect(requested).toEqual(["1", "2"]);
+
     // One page is fetched without it.
     requested.length = 0;
     const other = new QueryClient();
@@ -273,12 +302,26 @@ describe("without --strictTypes", () => {
       createSource({ ...options, generated: unaware, client: "fetch" }),
     );
     for (const file of plain) expect(file.content).not.toContain("DataTag<");
-    // A schema of that name keeps it.
-    expect(
-      generated.files.find((file) => file.name === "types.gen.ts")?.content,
-    ).toContain("export type DataTag = {");
-    expect(await readFile(inputPath("next-page.yaml"), "utf8")).toContain(
-      "DataTag:",
-    );
+  });
+
+  test("a schema named like the type of TanStack Query keeps its name", async () => {
+    const dir = outputPath("strictTypes-off");
+    const generated = await generateTestClient("next-page.yaml");
+    const plain = createSource({ ...options, generated, client: "fetch" });
+    try {
+      await writeGeneratedFiles(path.join(dir, "requests"), generated.files);
+      await writeGeneratedFiles(path.join(dir, "queries"), plain);
+      expect(
+        plain.find((file) => file.name === "infiniteQueries.ts")?.content,
+      ).toContain("pageParam as DataTag");
+      expect(
+        diagnose(
+          dir,
+          plain.map((file) => `queries/${file.name}`),
+        ),
+      ).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -64,6 +64,23 @@ paths:
                     type: array
                     items: { $ref: "#/components/schemas/Issue" }
                   cursor: { type: string }
+  # The same, where a page can be null.
+  /drafts:
+    get:
+      operationId: listDrafts
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: a page of drafts
+          content:
+            application/json:
+              schema:
+                type: array
+                nullable: true
+                items: { $ref: "#/components/schemas/Issue" }
   # The response has the property the generator looks for.
   /pets:
     get:
@@ -71,7 +88,7 @@ paths:
       parameters:
         - name: page
           in: query
-          schema: { type: integer }
+          schema: { $ref: "#/components/schemas/DataTag" }
       responses:
         "200":
           description: a page of pets
@@ -79,9 +96,9 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [pets]
+                required: [tags]
                 properties:
-                  pets:
+                  tags:
                     type: array
                     items: { $ref: "#/components/schemas/DataTag" }
                   nextPage: { type: integer }
@@ -107,9 +124,7 @@ components:
       properties:
         id: { type: integer }
         title: { type: string }
-    # Named like the type --strictTypes imports from TanStack Query.
+    # Named like the type of TanStack Query that --strictTypes uses, and named
+    # by the hook files, as the type of a page parameter.
     DataTag:
-      type: object
-      required: [name]
-      properties:
-        name: { type: string }
+      type: integer

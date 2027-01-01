@@ -1,5 +1,5 @@
 import type { GenerationContext } from "../types.mjs";
-import { buildClientOptionsParam } from "./buildQueryHooks.mjs";
+import { buildClientOptionsParam, definedType } from "./buildQueryHooks.mjs";
 import { type HookOperation, hookNames } from "./hookNames.mjs";
 import { dataModels, getDataTypeName } from "./operationNames.mjs";
 import type { ConstStatement, TypeStatement } from "./statement.mjs";
@@ -70,10 +70,13 @@ export function buildKeyConst(op: HookOperation): ConstStatement {
  * mutation where its `data` belongs, say) and `getQueryData` needs no cast.
  *
  * Only two type arguments are written: the third, the error type, came later
- * in the v5 line.
+ * in the v5 line. The type is imported in place, because a schema may have its
+ * name: reserving the name would rename that schema in the output of everyone.
  */
 function keyTag(dataType: string, ctx?: GenerationContext): string {
-  return ctx?.strictTypes ? ` as DataTag<unknown[], ${dataType}>` : "";
+  return ctx?.strictTypes
+    ? ` as import("@tanstack/react-query").DataTag<unknown[], ${dataType}>`
+    : "";
 }
 
 /**
@@ -167,6 +170,6 @@ export function buildInfiniteQueryKeyFn(
   return {
     kind: "const",
     name: names.infiniteKeyFn,
-    initializer: `(${params.join(", ")}) => [...${names.infiniteKey}, ...(queryKey ?? [clientOptions])]${keyTag(`InfiniteData<NonNullable<${names.defaultResponse}>>`, ctx)}`,
+    initializer: `(${params.join(", ")}) => [...${names.infiniteKey}, ...(queryKey ?? [clientOptions])]${keyTag(`InfiniteData<${definedType(names.defaultResponse, ctx)}>`, ctx)}`,
   };
 }

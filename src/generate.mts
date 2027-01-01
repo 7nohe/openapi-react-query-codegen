@@ -117,7 +117,10 @@ async function runGenerate(
       mocks: msw ? { mswMajor: msw.major } : undefined,
       noOperationId: formattedOptions.noOperationId,
       pageParam: formattedOptions.pageParam,
-      nextPageParam: formattedOptions.nextPageParam,
+      // Only --strictTypes asks which responses have no next page.
+      nextPageParam: formattedOptions.strictTypes
+        ? formattedOptions.nextPageParam
+        : undefined,
       schemas: formattedOptions.noSchemas
         ? false
         : (formattedOptions.schemaType ?? "json"),

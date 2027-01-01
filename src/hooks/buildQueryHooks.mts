@@ -51,8 +51,19 @@ export function buildInfiniteClientOptionsParam(op: HookOperation): string {
  * `lastPage` (#203). NonNullable because `throwOnError: true` means a resolved
  * page is always present.
  */
-export function getPageType(op: HookOperation): string {
-  return `NonNullable<Common.${hookNames(op).defaultResponse}>`;
+export function getPageType(op: HookOperation, ctx: GenerationContext): string {
+  return definedType(`Common.${hookNames(op).defaultResponse}`, ctx);
+}
+
+/**
+ * A response type without the undefined of a request that failed, which the
+ * query functions reject on. `NonNullable` also takes away the null that a
+ * specification allows, so `--strictTypes` takes away undefined alone.
+ */
+export function definedType(type: string, ctx?: GenerationContext): string {
+  return ctx?.strictTypes
+    ? `Exclude<${type}, undefined>`
+    : `NonNullable<${type}>`;
 }
 
 /**
@@ -75,7 +86,7 @@ export function buildPagedQueryFn(
   ctx: GenerationContext,
 ): string {
   const dataTypeName = getDataTypeName(op);
-  const thenClause = `.then(response => response.data as ${getPageType(op)})`;
+  const thenClause = `.then(response => response.data as ${getPageType(op, ctx)})`;
   const pageParamType = getPageParamType(op);
   // When the initial page param is omitted, the first request must send no
   // page param at all, so spread it in only once TanStack Query provides one.
@@ -175,9 +186,15 @@ export function buildPaginationFields(
   ctx: GenerationContext,
 ): string {
   const initial = `initialPageParam: ${formatInitialPageParam(ctx, op)}`;
-  return requiresNextPageParam(op, ctx)
-    ? `${initial}, ...options, getNextPageParam: options.getNextPageParam as GetNextPageParamFunction<unknown, ${getPageType(op)}>`
-    : `${initial}, getNextPageParam: ${buildGetNextPageParamExpr(ctx, op)}, ...options`;
+  if (!requiresNextPageParam(op, ctx)) {
+    return `${initial}, getNextPageParam: ${buildGetNextPageParamExpr(ctx, op)}, ...options`;
+  }
+  // `initialPageParam: undefined` type-checks for an optional property, and
+  // the page parameter is not typed as undefined: the first page stays.
+  const first = ctx.omitInitialPageParam
+    ? `${initial}, ...options`
+    : `...options, initialPageParam: options.initialPageParam ?? ${formatInitialPageParam(ctx, op)}`;
+  return `${first}, getNextPageParam: options.getNextPageParam as GetNextPageParamFunction<unknown, ${getPageType(op, ctx)}>`;
 }
 
 /**
@@ -192,7 +209,7 @@ export function buildRequiredPaginationType(
   const pageParamType = ctx.omitInitialPageParam
     ? `${getPageParamType(op)} | undefined`
     : getPageParamType(op);
-  return `{ initialPageParam?: ${pageParamType}; getNextPageParam: GetNextPageParamFunction<${pageParamType}, ${getPageType(op)}> }`;
+  return `{ initialPageParam?: ${pageParamType}; getNextPageParam: GetNextPageParamFunction<${pageParamType}, ${getPageType(op, ctx)}> }`;
 }
 
 /**
@@ -298,13 +315,13 @@ function buildInfiniteHook(
   // undefined. The plain hook keeps saying it can be, except with --strictTypes.
   const dataTypeDefault =
     suspense || ctx.strictTypes
-      ? `InfiniteData<NonNullable<${baseDataType}>>`
+      ? `InfiniteData<${definedType(baseDataType, ctx)}>`
       : `InfiniteData<${baseDataType}>`;
 
   const queryFn = buildPagedQueryFn(op, ctx);
   const optionsParam = requiresNextPageParam(op, ctx)
-    ? `options: Omit<${optionsTypeName}<${getPageType(op)}, TError, TData>, "queryKey" | "queryFn" | "initialPageParam" | "getNextPageParam"> & ${buildRequiredPaginationType(op, ctx)}`
-    : `options?: ${buildOverridableInfiniteOptionsType(optionsTypeName, getPageType(op))}`;
+    ? `options: Omit<${optionsTypeName}<${getPageType(op, ctx)}, TError, TData>, "queryKey" | "queryFn" | "initialPageParam" | "getNextPageParam"> & ${buildRequiredPaginationType(op, ctx)}`
+    : `options?: ${buildOverridableInfiniteOptionsType(optionsTypeName, getPageType(op, ctx))}`;
 
   // A required parameter cannot follow an optional one.
   const queryKeyParam = requiresNextPageParam(op, ctx)
@@ -393,7 +410,7 @@ export function buildPrefetchInfiniteQueryFn(
   // be forbidden by the type (#203). getNextPageParam is spelled out rather
   // than Picked, because FetchInfiniteQueryOptions only exposes it on the
   // union member that also requires `pages`.
-  const pageType = getPageType(op);
+  const pageType = getPageType(op, ctx);
   const instantiated = `FetchInfiniteQueryOptions<${pageType}>`;
   const overrides = `Partial<Pick<${instantiated}, "initialPageParam">> & { getNextPageParam?: GetNextPageParamFunction<unknown, ${pageType}> }`;
   const optionsParam = `options?: Omit<${instantiated}, "queryKey" | "queryFn" | "initialPageParam" | "getNextPageParam"> & ${overrides}`;

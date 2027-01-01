@@ -529,7 +529,7 @@ describe("buildQueryHooks with strictTypes", () => {
         "queryKey: TQueryKey | undefined, options: Omit<",
       );
       expect(initializer).toContain(
-        "{ initialPageParam?: number; getNextPageParam: GetNextPageParamFunction<number, NonNullable<Common.FindPaginatedPetsDefaultResponse>> }",
+        "{ initialPageParam?: number; getNextPageParam: GetNextPageParamFunction<number, Exclude<Common.FindPaginatedPetsDefaultResponse, undefined>> }",
       );
       expect(initializer).not.toContain(".nextPage");
     },
@@ -549,7 +549,7 @@ describe("buildQueryHooks with strictTypes", () => {
       buildUseInfiniteQueryHook(mockPaginatableOperation, mockFetchContext),
     );
     expect(buildPrefetchInfiniteQueryFn(missing, strict)).toEqual(
-      buildPrefetchInfiniteQueryFn(mockPaginatableOperation, mockFetchContext),
+      buildPrefetchInfiniteQueryFn(mockPaginatableOperation, strict),
     );
   });
 });

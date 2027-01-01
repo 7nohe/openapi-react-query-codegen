@@ -126,7 +126,7 @@ mutate({ body: { name: "Fluffy" } });
 
 Wrap the app in TanStack Query's `QueryClientProvider` as usual.
 
-Two things type-check and then go wrong, unless the project generates with `--strictTypes`, which makes both type errors:
+Two things type-check and then go wrong, unless the project generates with `--strictTypes`, which makes both type errors (the first one where the specification describes the response: a bare `type: object` may have the property):
 
 - `useFindPetsInfinite` of an operation whose response has no `nextPage` (or the property named by `--nextPageParam`) stops after the first page. Pass `getNextPageParam` in the third argument: `useFindPetsInfinite(clientOptions, undefined, { getNextPageParam: (lastPage, allPages) => ... })`.
 - `setQueryData(UseFindPetsKeyFn(clientOptions), result)` with the result of a mutation caches the whole response. Pass `result.data`.

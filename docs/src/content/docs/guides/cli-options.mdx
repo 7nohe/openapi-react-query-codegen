@@ -36,7 +36,7 @@ Turn two mistakes that type-check today, and then go wrong in the browser, into 
 - **Infinite queries whose response has no next page.** The generated `getNextPageParam` reads the property named by `--nextPageParam`. Where the specification describes a response without that property, it finds nothing and paging ends after the first page. With this option, `useXxxInfinite`, `useXxxSuspenseInfinite` and `xxxInfiniteOptions` of such an operation require a `getNextPageParam` of yours. An operation whose response has the property, or is not described, keeps the optional one. See [Usage](/guides/usage/#when-the-response-has-no-next-page).
 - **Query keys with the type of their data.** `UseXxxKeyFn` and `UseXxxInfiniteKeyFn` return a key that carries the type of the cached data, as the key of a `queryOptions` factory does. `queryClient.setQueryData` then rejects anything else, such as the whole response of a mutation, and `getQueryData` needs no type argument.
 
-The pages of `useXxxInfinite` are also typed without `undefined`, so `data.pages.flat()` gives the items. Nothing changes at run time.
+The pages of `useXxxInfinite` are also typed without `undefined`, so `data.pages.flat()` gives the items. A `null` that the specification allows stays in the type. Requests and cache entries are the same as without the option; only an explicit `initialPageParam: undefined`, where `getNextPageParam` is required, falls back to the generated first page.
 
 ## Client Options
 
