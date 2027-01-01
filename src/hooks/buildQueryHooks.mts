@@ -190,10 +190,11 @@ export function buildPaginationFields(
     return `${initial}, getNextPageParam: ${buildGetNextPageParamExpr(ctx, op)}, ...options`;
   }
   // `initialPageParam: undefined` type-checks for an optional property, and
-  // the page parameter is not typed as undefined: the first page stays.
+  // the page parameter is not typed as undefined: the first page stays. A null
+  // that a specification allows is the caller's choice.
   const first = ctx.omitInitialPageParam
     ? `${initial}, ...options`
-    : `...options, initialPageParam: options.initialPageParam ?? ${formatInitialPageParam(ctx, op)}`;
+    : `...options, initialPageParam: options.initialPageParam === undefined ? ${formatInitialPageParam(ctx, op)} : options.initialPageParam`;
   return `${first}, getNextPageParam: options.getNextPageParam as GetNextPageParamFunction<unknown, ${getPageType(op, ctx)}>`;
 }
 

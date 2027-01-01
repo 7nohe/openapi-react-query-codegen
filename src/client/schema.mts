@@ -400,14 +400,15 @@ function readKinds(
  * rules one out: one that says nothing, or allows additional properties, may
  * have any. A `writeOnly` property is not part of a response.
  *
- * `known` holds the answers per length of the path that is left, for the same
- * reasons as in `schemaKinds`.
+ * `known` holds the answers per length of the path that is left, and `kinds`
+ * what `schemaKinds` read, for the reasons given there.
  */
 export function mayHaveProperty(
   doc: Doc,
   schema: Json,
   path: readonly string[],
   known = new Map<number, Map<Json, boolean>>(),
+  kinds = new Map<Json, Set<SchemaKind>>(),
 ): boolean {
   if (path.length === 0) return true;
   if (schema === false) return false;
@@ -417,7 +418,7 @@ export function mayHaveProperty(
   const before = answers.get(schema);
   if (before !== undefined) return before;
   answers.set(schema, true);
-  const answer = readMayHaveProperty(doc, schema, path, known);
+  const answer = readMayHaveProperty(doc, schema, path, known, kinds);
   answers.set(schema, answer);
   return answer;
 }
@@ -427,11 +428,12 @@ function readMayHaveProperty(
   schema: Json,
   path: readonly string[],
   known: Map<number, Map<Json, boolean>>,
+  knownKinds: Map<Json, Set<SchemaKind>>,
 ): boolean {
   const may = (member: Json, rest = path) =>
-    mayHaveProperty(doc, member, rest, known);
+    mayHaveProperty(doc, member, rest, known, knownKinds);
 
-  const kinds = schemaKinds(doc, schema);
+  const kinds = schemaKinds(doc, schema, knownKinds);
   const [name, ...rest] = path;
   if (kinds.has("array") && /^\d+$/.test(name)) return true;
   if (!kinds.has("object")) return false;

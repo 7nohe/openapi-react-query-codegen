@@ -258,6 +258,14 @@ describe("--strictTypes at run time", () => {
       pages: 2,
     });
     expect(requested).toEqual(["1", "2"]);
+    for (const initialPageParam of [0, null]) {
+      expect(
+        queries.listIssuesInfiniteOptions({}, undefined, {
+          initialPageParam,
+          getNextPageParam,
+        }),
+      ).toMatchObject({ initialPageParam });
+    }
 
     // One page is fetched without it.
     requested.length = 0;
