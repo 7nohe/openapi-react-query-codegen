@@ -70,7 +70,7 @@ How these were measured, the versions and the other specifications are on the [B
 | Check for stale output in CI | `--check` | `--outdated` | `--dry-run` shows planned changes | No | `--check` |
 | Errors as JSON | `--json` | No | `--reporter json` | No | No |
 | Release line | SemVer, v4 | v8 | v5 | Before 1.0 | Maintenance mode |
-| Configuration | Command line flags | `orval.config.ts` | `kubb.config.ts` | `openapi-ts.config.ts` | Command line flags |
+| Configuration | Command line flags | Command line flags for plain hooks, `orval.config.ts` for the rest | `kubb.config.ts` | `openapi-ts.config.ts` | Command line flags |
 | HTTP client | fetch or axios, generated into the output | fetch, axios or your own | fetch, axios or your own | Fetch, Axios, Ky, OFetch and others | fetch, through the `openapi-fetch` package |
 | Frameworks | React | React, Vue, Svelte, Solid, Angular | React, Vue | React, Vue, Svelte, Solid, Angular, Preact | React |
 | Other data libraries | No | SWR, Pinia Colada | SWR | Pinia Colada | No |
@@ -83,9 +83,9 @@ The table was checked on 2026-11-15 against the documentation of Orval 8.48.0, K
 
 ## Compared with Orval
 
-Choose this library when you want React and TanStack Query without a configuration file. Suspense hooks, prefetch functions and `ensureQueryData` functions are there for every operation, where [Orval](https://orval.dev) has an option for each of the first two and none for the third. The generator adds {addedPackages[0].value} packages where Orval adds {pick(addedPackages, "orval")}, generates the GitHub API in {seconds[0].value.toFixed(2)} seconds where Orval takes {pick(seconds, "orval").toFixed(2)}, and its output for the Stripe API compiles where Orval's had {pick(typeErrors("stripe"), "orval")} type errors in our run.
+Choose this library when you want all of TanStack Query's helpers without a configuration file. Orval generates query and mutation hooks from the command line too, and infinite queries, suspense hooks, a base URL and hooks that reject on an error response are set in its configuration file. Suspense hooks, prefetch functions and `ensureQueryData` functions are there for every operation, where [Orval](https://orval.dev) has an option for each of the first two and none for the third. The generator adds {addedPackages[0].value} packages where Orval adds {pick(addedPackages, "orval")}, generates the GitHub API in {seconds[0].value.toFixed(2)} seconds where Orval takes {pick(seconds, "orval").toFixed(2)}, and its output for the Stripe API compiles where Orval's had {pick(typeErrors("stripe"), "orval")} type errors in our run.
 
-Choose Orval when you need Vue, Svelte, Solid or Angular, SWR, Zod or Valibot schemas, mock data that is random, or per-operation overrides in a configuration file.
+Choose Orval when your document is Swagger 2.0, or when you need Vue, Svelte, Solid or Angular, SWR, Zod or Valibot schemas, mock data that is random, or per-operation overrides in a configuration file.
 
 ## Compared with Kubb
 

@@ -90,7 +90,7 @@ Built only for React and TanStack Query v5: one command, with no configuration f
 | `queryOptions` factories (TanStack v5 pattern) | ✅ | ✅ (`getXxxQueryOptions`) | ✅ | ✅ | ✅ (`$api.queryOptions`) |
 | Query key functions | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Check for stale output in CI | ✅ `--check` | ✅ `--outdated` | `--dry-run` shows planned changes | ❌ | ✅ `--check` |
-| Configuration | CLI flags | `orval.config.ts` | `kubb.config.ts` | `openapi-ts.config.ts` | CLI flags |
+| Configuration | CLI flags | CLI flags for plain hooks, `orval.config.ts` for the rest | `kubb.config.ts` | `openapi-ts.config.ts` | CLI flags |
 | Release line | ✅ SemVer | ✅ v8 | ✅ v5 | Before 1.0 | ⚠️ [maintenance mode](https://github.com/openapi-ts/openapi-typescript/issues/2874) |
 | MSW mocks | ✅ fixed values (`--mock msw`) | ✅ random values (Faker) | ✅ random values (Faker) | In progress | ❌ |
 | Vue / Svelte / Solid / Angular | ❌ React only | ✅ | Vue | ✅ | ❌ |
